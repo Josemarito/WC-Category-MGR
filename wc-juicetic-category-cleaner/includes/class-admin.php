@@ -9,6 +9,33 @@ class WCCM{
  private $cleaner;
  function __construct(){
    add_action('plugins_loaded',[$this,'boot']);
+   // Encolar assets del admin
+   add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
+ }
+ public function enqueue_assets(){
+   // Registrar y encolar scripts/estilos del admin
+   wp_register_script(
+     'wccm-admin',
+     plugins_url( '../assets/js/admin.js', __FILE__ ),
+     array('jquery'),
+     '1.0',
+     true
+   );
+   wp_localize_script('wccm-admin','WCCM', array(
+     'admin' => array(
+       'ajax_url' => admin_url('admin-ajax.php'),
+       'nonce'    => wp_create_nonce('jtc_wccc'),
+     ),
+   ));
+   wp_enqueue_script('wccm-admin');
+
+   wp_register_style(
+     'wccm-admin',
+     plugins_url( '../assets/css/admin.css', __FILE__ ),
+     array(),
+     '1.0'
+   );
+   wp_enqueue_style('wccm-admin');
  }
  function boot(){
    $this->cleaner=new JTC_WCCC_Cleaner(new JTC_WCCC_Repository());
@@ -27,11 +54,21 @@ class WCCM{
    if(!current_user_can('manage_product_terms')) wp_die();
    if(isset($_POST['delete'])){
       check_admin_referer('wccm');
-$this->cleaner->delete((array)($_POST['cats']??[]));
+      $this->cleaner->delete((array)($_POST['cats']??[]));
       echo '<div class="notice notice-success"><p>Categorías eliminadas.</p></div>';
    }
-   echo '<div class="wrap"><h1>Gestor de Categorías</h1><div id="wccm-tree"><p><strong>Árbol jerárquico (Beta 4)</strong></p><p><button type="button" id="wccm-expand">Expandir todo</button> <button type="button" id="wccm-collapse">Contraer todo</button></p><ul id="wccm-tree-root"></ul></div><hr><form method="post">';
+
+   // Cabecera + árbol + form correctamente estructurado
+   echo '<div class="wrap">';
+   echo '<h1>Gestor de Categorías</h1>';
+   echo '<div id="wccm-tree">';
+   echo '<p><strong>Árbol jerárquico (Beta 4)</strong></p>';
+   echo '<p><button type="button" id="wccm-expand">Expandir todo</button> <button type="button" id="wccm-collapse">Colapsar todo</button></p>';
+   echo '</div>'; // #wccm-tree
+
+   echo '<form method="post">';
    wp_nonce_field('wccm');
+
    echo '<table class="widefat striped"><thead><tr><th></th><th>ID</th><th>Nombre</th><th>Productos</th><th>Hijos</th><th>Estado</th></tr></thead><tbody>';
    foreach($this->rows() as $r){
       $ok=!$r->real_products && !$r->has_children;
@@ -41,6 +78,10 @@ $this->cleaner->delete((array)($_POST['cats']??[]));
       echo '<td>'.intval($r->real_products).'</td><td>'.intval($r->has_children).'</td>';
       echo '<td>'.($r->real_products?'🟢 En uso':($r->has_children?'🟡 Padre':'🔴 Eliminable')).'</td></tr>';
    }
-   echo '</tbody></table><p><input class="button button-primary" type="submit" name="delete" value="Eliminar seleccionadas"></p></form></div>';
+   echo '</tbody></table>';
+   echo '<p><input class="button button-primary" type="submit" name="delete" value="Eliminar seleccionadas"></p>';
+   echo '</form>';
+
+   echo '</div>'; // .wrap
  }
 }

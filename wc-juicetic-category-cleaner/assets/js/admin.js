@@ -9,10 +9,10 @@ function render(rows){
   root.append(li);
  });
 }
-if(typeof ajaxurl!=='undefined'){
- $.post(ajaxurl,{action:'jtc_wccc_tree',_ajax_nonce:'jtc_wccc'},function(res){
+if(typeof WCCM !== 'undefined' && WCCM.admin){
+ $.post(WCCM.admin.ajax_url,{action:'jtc_wccc_tree',_ajax_nonce:WCCM.admin.nonce},function(res){
    if(res.success) render(res.data);
- });
+ }).fail(function(){ console.error('Error loading category tree'); });
 }
 $('#wccm-collapse').on('click',()=>$('#wccm-tree-root').hide());
 $('#wccm-expand').on('click',()=>$('#wccm-tree-root').show());
