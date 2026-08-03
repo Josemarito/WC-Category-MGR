@@ -9,11 +9,48 @@ function render(rows){
   root.append(li);
  });
 }
+
+function escapeHtml(t){ return $('<div>').text(t).html(); }
+
 if(typeof ajaxurl!=='undefined'){
  $.post(ajaxurl,{action:'jtc_wccc_tree',_ajax_nonce:'jtc_wccc'},function(res){
    if(res.success) render(res.data);
  });
 }
+
+// Preview matches button handler
+$('#wccm-preview-matches').on('click', function(){
+  const $btn = $(this);
+  const nonce = $btn.data('nonce');
+  const threshold = parseFloat($('#wccm-threshold').val()) || 0.85;
+  $btn.prop('disabled', true).text('Loading...');
+  $.post(ajaxurl, {action: 'jtc_wccc_preview_matches', _ajax_nonce: nonce, threshold: threshold}, function(res){
+    $btn.prop('disabled', false).text('Preview matches');
+    if(res && res.success){
+      const data = res.data;
+      const container = $('#wccm-preview-results').empty();
+      container.append('<div>Found '+data.count+' suggestions (threshold '+data.threshold+')</div>');
+      if(data.count>0){
+        const table = $("<table class='widefat'><thead><tr><th>A</th><th>B</th><th>Score</th></tr></thead><tbody></tbody></table>");
+        data.suggestions.forEach(s=>{
+          const row = $('<tr>');
+          row.append('<td>'+escapeHtml(s.a.name+' ('+s.a.term_id+')')+'</td>');
+          row.append('<td>'+escapeHtml(s.b.name+' ('+s.b.term_id+')')+'</td>');
+          row.append('<td>'+s.score+'</td>');
+          table.find('tbody').append(row);
+        });
+        container.append(table);
+      }
+    } else {
+      $('#wccm-preview-results').html('<div class="error">Error: '+(res && res.data ? JSON.stringify(res.data) : 'unknown')+'</div>');
+    }
+  }).fail(function(xhr){
+    $btn.prop('disabled', false).text('Preview matches');
+    $('#wccm-preview-results').html('<div class="error">Request failed: '+xhr.status+'</div>');
+  });
+});
+
 $('#wccm-collapse').on('click',()=>$('#wccm-tree-root').hide());
 $('#wccm-expand').on('click',()=>$('#wccm-tree-root').show());
+
 });
