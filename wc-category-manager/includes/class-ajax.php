@@ -8,22 +8,35 @@ class JTC_WCCC_Ajax{
     }
 
     static function tree(){
-        check_ajax_referer('jtc_wccc');
-        $t=new JTC_WCCC_Tree(new JTC_WCCC_Repository());
-        wp_send_json_success($t->getTree());
-    }
+            // Validate nonce manually and return JSON errors for easier debugging
+            $nonce = isset( $_REQUEST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_ajax_nonce'] ) ) : '';
+            if ( ! wp_verify_nonce( $nonce, 'jtc_wccc' ) ) {
+                wp_send_json_error( array( 'error' => 'invalid_nonce', 'received_nonce' => $nonce ), 400 );
+            }
 
-    // Preview matching suggestions (non-destructive)
-    static function preview_matches(){
-        check_ajax_referer('jtc_wccc');
-        if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( 'insufficient_permissions', 403 );
+            if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_product_terms' ) ) {
+                wp_send_json_error( array( 'error' => 'insufficient_permissions' ), 403 );
+            }
+
+            $t=new JTC_WCCC_Tree(new JTC_WCCC_Repository());
+            wp_send_json_success($t->getTree());
         }
 
-        $threshold = isset($_POST['threshold']) ? floatval($_POST['threshold']) : 0.85;
-        $repo = new JTC_WCCC_Repository();
-        $suggestions = JTC_WCCC_Matcher::suggest( $repo, $threshold );
-        wp_send_json_success( array( 'threshold' => $threshold, 'count' => count($suggestions), 'suggestions' => $suggestions ) );
-    }
+        // Preview matching suggestions (non-destructive)
+        static function preview_matches(){
+            $nonce = isset( $_REQUEST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_ajax_nonce'] ) ) : '';
+            if ( ! wp_verify_nonce( $nonce, 'jtc_wccc' ) ) {
+                wp_send_json_error( array( 'error' => 'invalid_nonce', 'received_nonce' => $nonce ), 400 );
+            }
+
+            if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_product_terms' ) ) {
+                wp_send_json_error( array( 'error' => 'insufficient_permissions' ), 403 );
+            }
+
+            $threshold = isset($_POST['threshold']) ? floatval($_POST['threshold']) : 0.85;
+            $repo = new JTC_WCCC_Repository();
+            $suggestions = JTC_WCCC_Matcher::suggest( $repo, $threshold );
+            wp_send_json_success( array( 'threshold' => $threshold, 'count' => count($suggestions), 'suggestions' => $suggestions ) );
+        }
 }
 JTC_WCCC_Ajax::init();

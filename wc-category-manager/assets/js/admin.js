@@ -47,9 +47,12 @@ $('#wccm-preview-matches').on('click', function(){
     } else {
       $('#wccm-preview-results').html('<div class="error">Error: '+(res && res.data ? JSON.stringify(res.data) : 'unknown')+'</div>');
     }
-  }).fail(function(xhr){
+  }).fail(function(xhr, status, err){
     $btn.prop('disabled', false).text('Preview matches');
-    $('#wccm-preview-results').html('<div class="error">Request failed: '+xhr.status+'</div>');
+    let body = xhr.responseText || '';
+    try { body = JSON.parse(body); } catch(e) {}
+    $('#wccm-preview-results').html('<div class="error">Request failed: '+xhr.status+' - '+status+'<br/>' + JSON.stringify(body) + '</div>');
+    console.error('AJAX error', xhr, status, err);
   });
 });
 
