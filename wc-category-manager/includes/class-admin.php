@@ -25,13 +25,22 @@ class WCCM{
         return;
     }
 
-    $plugin_dir_url = plugin_dir_url( __DIR__ . '/..' );
+    // Resolve plugin file and URL reliably using the main plugin file path
+    $plugin_file = dirname( __DIR__ ) . '/wc-category-manager.php';
+    if ( ! file_exists( $plugin_file ) ) {
+        // fallback: try parent dir + main file with alternate name
+        $plugin_file = dirname( __DIR__ ) . '/wc-juicetic-category-cleaner.php';
+    }
+    $plugin_url = plugin_dir_url( $plugin_file );
 
     // Register and enqueue scripts/styles using WP helpers
-    wp_register_script( 'wccm-admin', $plugin_dir_url . 'assets/js/admin.js', array( 'jquery' ), filemtime( plugin_dir_path( __DIR__ . '/..' ) . 'assets/js/admin.js' ), true );
+    $js_path = plugin_dir_path( $plugin_file ) . 'assets/js/admin.js';
+    $css_path = plugin_dir_path( $plugin_file ) . 'assets/css/admin.css';
+
+    wp_register_script( 'wccm-admin', $plugin_url . 'assets/js/admin.js', array( 'jquery' ), file_exists( $js_path ) ? filemtime( $js_path ) : false, true );
     wp_enqueue_script( 'wccm-admin' );
 
-    wp_register_style( 'wccm-admin', $plugin_dir_url . 'assets/css/admin.css', array(), filemtime( plugin_dir_path( __DIR__ . '/..' ) . 'assets/css/admin.css' ) );
+    wp_register_style( 'wccm-admin', $plugin_url . 'assets/css/admin.css', array(), file_exists( $css_path ) ? filemtime( $css_path ) : false );
     wp_enqueue_style( 'wccm-admin' );
 
     wp_localize_script( 'wccm-admin', 'wccm_vars', array( 'ajaxurl' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'jtc_wccc' ) ) );
