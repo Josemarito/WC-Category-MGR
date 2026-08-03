@@ -1,0 +1,8 @@
+[
+  { "name": "Café", "slug": "cafe" },
+  { "name": "Cafe ", "slug": "cafe-2" },
+  { "name": "Cafes", "slug": "cafes" },
+  { "name": "coffee", "slug": "coffee" },
+  { "name": "Accesorios", "slug": "accesorios" },
+  { "name": "Accesorios ", "slug": "accesorios-2" }
+]

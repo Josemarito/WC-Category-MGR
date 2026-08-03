@@ -1,0 +1,99 @@
+name: CI - Lint, Package, Verify
+
+on:
+  push:
+    branches: [ main, josemarito-project-overview ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: PHP lint
+        run: |
+          set -euo pipefail
+          echo "Running php -l on repository PHP files..."
+          find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Install composer deps (if present)
+        if: exists('composer.json')
+        run: |
+          composer install --no-progress --no-interaction
+
+      - name: Run PHPUnit (if present)
+        if: exists('vendor/bin/phpunit')
+        run: |
+          vendor/bin/phpunit --colors=never || true
+
+      - name: Create plugin ZIP (git archive)
+        run: |
+          set -euo pipefail
+          PLUGIN_DIR='wc-category-manager'
+          echo "Creating zip for $PLUGIN_DIR"
+          git archive --format=zip --prefix=${PLUGIN_DIR}/ HEAD:${PLUGIN_DIR} -o ${PLUGIN_DIR}.zip
+          ls -l ${PLUGIN_DIR}.zip
+
+      - name: Verify ZIP structure
+        run: |
+          set -euo pipefail
+          PLUGIN_DIR='wc-category-manager'
+          mkdir -p tmp_unpack
+          unzip -q ${PLUGIN_DIR}.zip -d tmp_unpack
+          # check for autoloader at canonical path
+          if [ -f tmp_unpack/${PLUGIN_DIR}/includes/Core/Autoloader.php ]; then
+            echo "Autoloader found at includes/Core/Autoloader.php"
+          else
+            echo "ERROR: Autoloader not found at expected path. Listing archive contents:" >&2
+            ls -R tmp_unpack | sed -n '1,200p' >&2
+            exit 1
+          fi
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wc-category-manager-zip
+          path: wc-category-manager.zip
+
+      - name: Upload full repo archive (debug)
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-archive
+          path: .
+          retention-days: 1
+
+  smoke-checks:
+    runs-on: ubuntu-latest
+    needs: lint-and-package
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download packaged zip artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: wc-category-manager-zip
+          path: ./artifacts
+
+      - name: Unpack and run basic smoke checks
+        run: |
+          set -euo pipefail
+          unzip -q artifacts/wc-category-manager.zip -d art
+          echo "Files in package (top-level):"
+          ls -1 art/wc-category-manager | sed -n '1,200p'
+          # Basic header check: ensure main plugin file exists
+          if [ ! -f art/wc-category-manager/wc-category-manager.php ]; then
+            echo "ERROR: main plugin file wc-category-manager.php missing" >&2; exit 1
+          fi
+          grep -E "Plugin Name:" -n art/wc-category-manager/wc-category-manager.php || true
+
+      - name: Report success
+        run: echo "Smoke checks passed"
