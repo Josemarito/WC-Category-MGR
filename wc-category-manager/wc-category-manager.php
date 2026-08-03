@@ -2,7 +2,7 @@
 /*
 Plugin Name: WC Category Manager
 Description: Professional WooCommerce Category Manager.
-Version: 2.3.0-beta2
+Version: 2.3.0-beta8
 Author: Juicetic
 */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,6 +40,7 @@ if ( ! file_exists( $autoloader ) ) {
 if ( file_exists( $autoloader ) ) {
     require_once $autoloader;
     \WCCM\Core\Autoloader::register();
+    require_once $base_path . 'includes/class-actions.php';
     $plugin = new \WCCM\Core\Plugin();
     $plugin->boot();
 } else {

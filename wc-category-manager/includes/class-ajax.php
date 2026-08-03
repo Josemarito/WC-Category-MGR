@@ -5,6 +5,32 @@ class JTC_WCCC_Ajax{
     static function init(){
         add_action('wp_ajax_jtc_wccc_tree',[__CLASS__,'tree']);
         add_action('wp_ajax_jtc_wccc_preview_matches',[__CLASS__,'preview_matches']);
+        add_action('wp_ajax_jtc_wccc_ping',[__CLASS__,'ping']); // debug connectivity
+    }
+
+    static function ping(){
+        // simple connectivity check for debugging
+        $nonce = isset( $_REQUEST['_ajax_nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_ajax_nonce'] ) ) : '';
+        $nonce_ok = wp_verify_nonce( $nonce, 'jtc_wccc' );
+        $user = wp_get_current_user();
+        $can = array(
+            'manage_woocommerce' => current_user_can('manage_woocommerce'),
+            'manage_product_terms' => current_user_can('manage_product_terms'),
+            'manage_options' => current_user_can('manage_options'),
+        );
+        $resp = array(
+            'nonce' => $nonce,
+            'nonce_ok' => $nonce_ok,
+            'user' => array('ID' => $user->ID, 'login' => $user->user_login),
+            'caps' => $can,
+            'REQUEST' => $_REQUEST,
+            'SERVER' => array(
+                'REQUEST_METHOD' => $_SERVER['REQUEST_METHOD'] ?? '',
+                'HTTP_USER_AGENT' => $_SERVER['HTTP_USER_AGENT'] ?? '',
+                'REMOTE_ADDR' => $_SERVER['REMOTE_ADDR'] ?? '',
+            ),
+        );
+        wp_send_json_success( $resp );
     }
 
     static function tree(){
