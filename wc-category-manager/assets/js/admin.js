@@ -35,9 +35,10 @@ if(_ajaxurl){
 // Preview matches button handler
 $('#wccm-preview-matches').on('click', function(){
   const $btn = $(this);
-  const nonce = $btn.data('nonce') || '';
+  const nonce = $btn.data('nonce') || _nonce || '';
   const threshold = parseFloat($('#wccm-threshold').val()) || 0.85;
   $btn.prop('disabled', true).text('Loading...');
+  console.log('POST payload', {action: 'jtc_wccc_preview_matches', _ajax_nonce: nonce, threshold: threshold});
   $.post(_ajaxurl, {action: 'jtc_wccc_preview_matches', _ajax_nonce: nonce, threshold: threshold}, function(res){
     $btn.prop('disabled', false).text('Preview matches');
     if(res && res.success){
@@ -64,6 +65,28 @@ $('#wccm-preview-matches').on('click', function(){
     try { body = JSON.parse(body); } catch(e) {}
     $('#wccm-preview-results').html('<div class="error">Request failed: '+xhr.status+' - '+status+'<br/>' + JSON.stringify(body) + '</div>');
     console.error('AJAX error', xhr, status, err);
+  });
+});
+
+// Test AJAX connectivity button (if present)
+$('#wccm-test-ajax').on('click', function(){
+  const $btn = $(this);
+  const nonce = $('#wccm-preview-matches').data('nonce') || _nonce || '';
+  $btn.prop('disabled', true).text('Pinging...');
+  console.log('Ping payload', {action: 'jtc_wccc_ping', _ajax_nonce: nonce});
+  $.post(_ajaxurl, {action: 'jtc_wccc_ping', _ajax_nonce: nonce}, function(res){
+    $btn.prop('disabled', false).text('Test AJAX');
+    if(res && res.success){
+      $('#wccm-preview-results').html('<pre>'+JSON.stringify(res.data,null,2)+'</pre>');
+    } else {
+      $('#wccm-preview-results').html('<div class="error">Ping failed: '+JSON.stringify(res)+'</div>');
+    }
+  }).fail(function(xhr){
+    $btn.prop('disabled', false).text('Test AJAX');
+    let body = xhr.responseText || '';
+    try { body = JSON.parse(body); } catch(e) {}
+    $('#wccm-preview-results').html('<div class="error">Ping request failed: '+xhr.status+'<br/>'+JSON.stringify(body)+'</div>');
+    console.error('Ping error', xhr);
   });
 });
 
