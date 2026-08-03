@@ -13,10 +13,11 @@ function render(rows){
 function escapeHtml(t){ return $('<div>').text(t).html(); }
 
 var _ajaxurl = (typeof wccm_vars !== 'undefined' && wccm_vars.ajaxurl) ? wccm_vars.ajaxurl : (typeof ajaxurl !== 'undefined' ? ajaxurl : window.location.origin + '/wp-admin/admin-ajax.php');
+var _nonce = (typeof wccm_vars !== 'undefined' && wccm_vars.nonce) ? wccm_vars.nonce : '';
 
-if(typeof _ajaxurl!=='undefined'){
- $.post(_ajaxurl,{action:'jtc_wccc_tree',_ajax_nonce:'jtc_wccc'},function(res){
-   if(res.success) render(res.data);
+if(_ajaxurl){
+ $.post(_ajaxurl,{action:'jtc_wccc_tree',_ajax_nonce:_nonce},function(res){
+   if(res && res.success) render(res.data);
  });
 }
 

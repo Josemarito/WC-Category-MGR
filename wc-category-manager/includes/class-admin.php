@@ -34,7 +34,7 @@ class WCCM{
     wp_register_style( 'wccm-admin', $plugin_dir_url . 'assets/css/admin.css', array(), filemtime( plugin_dir_path( __DIR__ . '/..' ) . 'assets/css/admin.css' ) );
     wp_enqueue_style( 'wccm-admin' );
 
-    wp_localize_script( 'wccm-admin', 'wccm_vars', array( 'ajaxurl' => admin_url( 'admin-ajax.php' ) ) );
+    wp_localize_script( 'wccm-admin', 'wccm_vars', array( 'ajaxurl' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'jtc_wccc' ) ) );
   }
  function menu(){
    if(!taxonomy_exists('product_cat')) return;
