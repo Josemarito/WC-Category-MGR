@@ -1,4 +1,4 @@
-WC JuiceTIC Category Cleaner 2.1.0
+WC Category Manager 2.1.0
 
 Stable release.
 - Refactored architecture.

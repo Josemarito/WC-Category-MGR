@@ -13,10 +13,10 @@ Resumen rápido
 - docker-compose up -d
 - wp core install --url="http://localhost:8000" --title="Dev" --admin_user=admin --admin_password=pass --admin_email=dev@example.com
 - wp plugin activate woocommerce
-- En el panel de WP activar el plugin `wc-juicetic-category-cleaner`
+- En el panel de WP activar el plugin `wc-category-manager`
 
 3. Importar datos de prueba
-- Desde el repo: `wp eval-file wc-juicetic-category-cleaner/dev-categories.php` o importar el JSON según el script provisto.
+- Desde el repo: `wp eval-file wc-category-manager/dev-categories.php` o importar el JSON según el script provisto.
 
 4. Tests
 - Instalar dependencias de dev y PHPUnit según README (si aplica).
