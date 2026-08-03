@@ -61,8 +61,9 @@ $this->cleaner->delete((array)($_POST['cats']??[]));
    }
    $nonce = wp_create_nonce('jtc_wccc');
    echo '<div class="wrap"><h1>Gestor de Categorías</h1>';
-   echo '<div style="margin-bottom:1em;"><button id="wccm-preview-matches" class="button">Preview matches</button> <label for="wccm-threshold">Threshold:</label> <input id="wccm-threshold" type="number" step="0.01" min="0" max="1" value="0.85" style="width:6em" /> </div>';
-   echo '<div id="wccm-preview-results" style="margin-bottom:1em;"></div>';
+   $nonce = wp_create_nonce('jtc_wccc');
+      echo '<div style="margin-bottom:1em;"><button id="wccm-preview-matches" class="button" data-nonce="'.esc_attr($nonce).'">Preview matches</button> <label for="wccm-threshold">Threshold:</label> <input id="wccm-threshold" type="number" step="0.01" min="0" max="1" value="0.85" style="width:6em" /> </div>';
+      echo '<div id="wccm-preview-results" style="margin-bottom:1em;"></div>';
    echo '<div id="wccm-tree"><p><strong>Árbol jerárquico (Beta 4)</strong></p><p><button type="button" id="wccm-expand">Expandir todo</button> <button type="button" id="wccm-collapse">Contraer todo</button></p><ul id="wccm-tree-root"></ul></div><hr><form method="post">';
    wp_nonce_field('wccm');
    echo '<table class="widefat striped"><thead><tr><th></th><th>ID</th><th>Nombre</th><th>Productos</th><th>Hijos</th><th>Estado</th></tr></thead><tbody>';

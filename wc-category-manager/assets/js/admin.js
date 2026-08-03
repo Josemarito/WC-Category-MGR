@@ -15,6 +15,17 @@ function escapeHtml(t){ return $('<div>').text(t).html(); }
 var _ajaxurl = (typeof wccm_vars !== 'undefined' && wccm_vars.ajaxurl) ? wccm_vars.ajaxurl : (typeof ajaxurl !== 'undefined' ? ajaxurl : window.location.origin + '/wp-admin/admin-ajax.php');
 var _nonce = (typeof wccm_vars !== 'undefined' && wccm_vars.nonce) ? wccm_vars.nonce : '';
 
+// Fallback: if nonce not provided via localized script, read it from the preview button data attribute
+if (!_nonce) {
+    var $btnFallback = $('#wccm-preview-matches');
+    if ($btnFallback.length) {
+        var dataNonce = $btnFallback.data('nonce');
+        if (dataNonce) _nonce = dataNonce;
+    }
+}
+
+console.log('wccm ajax url:', _ajaxurl, 'nonce:', _nonce);
+
 if(_ajaxurl){
  $.post(_ajaxurl,{action:'jtc_wccc_tree',_ajax_nonce:_nonce},function(res){
    if(res && res.success) render(res.data);
