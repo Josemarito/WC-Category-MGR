@@ -38,11 +38,13 @@ class WCCM{
   }
  function menu(){
    if(!taxonomy_exists('product_cat')) return;
-   add_submenu_page('edit.php?post_type=product','Gestor de Categorías','Gestor de Categorías','manage_product_terms','wccm',[$this,'page']);
+   add_submenu_page('edit.php?post_type=product','Gestor de Categorías','Gestor de Categorías','manage_woocommerce','wccm',[$this,'page']);
  }
  private function rows(){ return $this->cleaner->rows(); }
  function page(){
-   if(!current_user_can('manage_product_terms')) wp_die();
+   if( ! current_user_can( 'manage_product_terms' ) && ! current_user_can( 'manage_woocommerce' ) ) {
+        wp_die();
+    }
    if(isset($_POST['delete'])){
       check_admin_referer('wccm');
 $this->cleaner->delete((array)($_POST['cats']??[]));
