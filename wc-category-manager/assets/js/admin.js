@@ -12,8 +12,10 @@ function render(rows){
 
 function escapeHtml(t){ return $('<div>').text(t).html(); }
 
-if(typeof ajaxurl!=='undefined'){
- $.post(ajaxurl,{action:'jtc_wccc_tree',_ajax_nonce:'jtc_wccc'},function(res){
+var _ajaxurl = (typeof wccm_vars !== 'undefined' && wccm_vars.ajaxurl) ? wccm_vars.ajaxurl : (typeof ajaxurl !== 'undefined' ? ajaxurl : window.location.origin + '/wp-admin/admin-ajax.php');
+
+if(typeof _ajaxurl!=='undefined'){
+ $.post(_ajaxurl,{action:'jtc_wccc_tree',_ajax_nonce:'jtc_wccc'},function(res){
    if(res.success) render(res.data);
  });
 }
@@ -21,10 +23,10 @@ if(typeof ajaxurl!=='undefined'){
 // Preview matches button handler
 $('#wccm-preview-matches').on('click', function(){
   const $btn = $(this);
-  const nonce = $btn.data('nonce');
+  const nonce = $btn.data('nonce') || '';
   const threshold = parseFloat($('#wccm-threshold').val()) || 0.85;
   $btn.prop('disabled', true).text('Loading...');
-  $.post(ajaxurl, {action: 'jtc_wccc_preview_matches', _ajax_nonce: nonce, threshold: threshold}, function(res){
+  $.post(_ajaxurl, {action: 'jtc_wccc_preview_matches', _ajax_nonce: nonce, threshold: threshold}, function(res){
     $btn.prop('disabled', false).text('Preview matches');
     if(res && res.success){
       const data = res.data;

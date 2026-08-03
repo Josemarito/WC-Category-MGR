@@ -17,6 +17,14 @@ class WCCM{
       return;
    }
    add_action('admin_menu',[$this,'menu']);
+   add_action('admin_enqueue_scripts',[$this,'enqueue']);
+ }
+ function enqueue($hook){
+   // Enqueue admin scripts/styles only on our plugin page
+   if(strpos($hook, 'wccm')===false) return;
+   wp_enqueue_script('wccm-admin', plugins_url('assets/js/admin.js', __DIR__ . '/..'), array('jquery'), '1.0', true);
+   wp_enqueue_style('wccm-admin', plugins_url('assets/css/admin.css', __DIR__ . '/..'));
+   wp_localize_script('wccm-admin', 'wccm_vars', array('ajaxurl' => admin_url('admin-ajax.php')));
  }
  function menu(){
    if(!taxonomy_exists('product_cat')) return;
@@ -30,7 +38,11 @@ class WCCM{
 $this->cleaner->delete((array)($_POST['cats']??[]));
       echo '<div class="notice notice-success"><p>Categorías eliminadas.</p></div>';
    }
-   echo '<div class="wrap"><h1>Gestor de Categorías</h1><div id="wccm-tree"><p><strong>Árbol jerárquico (Beta 4)</strong></p><p><button type="button" id="wccm-expand">Expandir todo</button> <button type="button" id="wccm-collapse">Contraer todo</button></p><ul id="wccm-tree-root"></ul></div><hr><form method="post">';
+   $nonce = wp_create_nonce('jtc_wccc');
+   echo '<div class="wrap"><h1>Gestor de Categorías</h1>';
+   echo '<div style="margin-bottom:1em;"><button id="wccm-preview-matches" class="button">Preview matches</button> <label for="wccm-threshold">Threshold:</label> <input id="wccm-threshold" type="number" step="0.01" min="0" max="1" value="0.85" style="width:6em" /> </div>';
+   echo '<div id="wccm-preview-results" style="margin-bottom:1em;"></div>';
+   echo '<div id="wccm-tree"><p><strong>Árbol jerárquico (Beta 4)</strong></p><p><button type="button" id="wccm-expand">Expandir todo</button> <button type="button" id="wccm-collapse">Contraer todo</button></p><ul id="wccm-tree-root"></ul></div><hr><form method="post">';
    wp_nonce_field('wccm');
    echo '<table class="widefat striped"><thead><tr><th></th><th>ID</th><th>Nombre</th><th>Productos</th><th>Hijos</th><th>Estado</th></tr></thead><tbody>';
    foreach($this->rows() as $r){
